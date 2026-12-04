@@ -18,8 +18,14 @@ export default function LoginPage() {
     try {
       await login(email, password);
       navigate("/");
-    } catch {
-      setError("Invalid email or password. Please try again.");
+    } catch (err: any) {
+      if (!err.response || err.response.status === 404) {
+        setError("Cannot reach backend API. Verify VITE_API_URL is set to your live Render backend URL.");
+      } else if (err.response.status === 401) {
+        setError("Invalid email or password. Please try again.");
+      } else {
+        setError(err.response?.data?.detail || "Login failed. Please try again.");
+      }
     } finally {
       setLoading(false);
     }
